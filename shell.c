@@ -1,5 +1,6 @@
 #include "shell.h"
 #include "commands.h"
+#include <stdio.h>
 
 /*
   Commands that are handled internly:
@@ -29,6 +30,7 @@ typedef struct Token{
 typedef struct Redir{
   TokenType type;
   char *target;
+  char *body; //heredoc only
   struct Redir *next;
 }Redir;
 
@@ -262,9 +264,52 @@ Command *parse_pipeline(Token *tokens){
     return NULL;
 }
 
+static char *read_heredoc(const char *delim){
+  char *body = NULL;
+  size_t size = 0;
+  FILE *mem = open_memstream(&body, &size);
+  if(!mem){ perror("open_memstream"); return NULL; }
+
+  for(;;){
+    char *line = readline(GREEN "> " RESET);
+    if(!line){
+      fprintf(stderr, "clam: heredoc ended by EOF, wanted %s", delim);
+      break;
+    }
+    if(strcmp(line, delim) == 0) { free(line); break; }
+    fputs(line, mem);
+    fputc('\n', mem);
+    free(line);
+  }
+
+  fclose(mem);
+  return body;
+}
+
+static int read_heredocs(Command *cmd){
+  for(; cmd; cmd = cmd->next){
+    for(Redir *r = cmd->redirs; r; r = r->next){
+      if(r->type == TOK_HEREDOC && !(r->body = read_heredoc(r->target))){
+        return -1;
+      }
+    }
+  }
+  return 0;
+}
+
 static int apply_redirs(Redir *r){
   for(; r; r=r->next){
     int flags, dest = STDOUT_FILENO;
+
+    if(r->type == TOK_HEREDOC){
+      FILE *tmp = tmpfile();
+      if(!tmp){ perror("tmpfile"); return -1;}
+      fputs(r->body, tmp);
+      rewind(tmp);
+      if(dup2(fileno(tmp), STDIN_FILENO) < 0){ perror("dup2"); return -1; }
+      fclose(tmp);
+      continue;
+    }
 
     if(r->type == TOK_RED_IN){
       flags = O_RDONLY;
@@ -273,13 +318,7 @@ static int apply_redirs(Redir *r){
     else if(r->type == TOK_RED_OUT){
       flags = O_WRONLY | O_CREAT | O_TRUNC;
     }
-    else if(r->type == TOK_APPEND){
-      flags = O_WRONLY | O_CREAT | O_APPEND;
-    }
-    else{
-      fprintf(stderr, "minishell: heredoc not implemented");
-      return -1;
-    }
+    else flags = O_WRONLY | O_CREAT | O_APPEND;
 
     int fd = open(r->target, flags, 0644);
     if(fd < 0){ perror(r->target); return -1; }
@@ -318,7 +357,7 @@ void execute_pipeline(Command *cmd){
       if(cmd->argc == 0) _exit(0);
 
       execvp(cmd->argv[0], cmd->argv);
-      perror(RED "minishell" RESET);
+      perror(RED "clam" RESET);
       _exit(127);
     }
 
@@ -358,7 +397,7 @@ void repl(){
       else if(single && name && strcmp(name, "history") == 0){
         hist_print();
       }
-      else{
+      else if(read_heredocs(cmds) == 0){
         execute_pipeline(cmds);
       }
 

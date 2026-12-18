@@ -15,6 +15,7 @@ A small Unix shell written in C. It reads a line, tokenizes it, parses it into a
   - `<  file` reads stdin from a file
   - `>  file` writes stdout to a file (truncates it)
   - `>> file` appends stdout to a file
+  - `<< file` reads stdin from inline input until a line matching EOF is reached
 - **Quoting**: single (`'...'`) and double (`"..."`) quotes group words that contain spaces or metacharacters, e.g. `echo "a | b"`
 - **Built-ins**: `cd`, `exit` and `history`
 - **Prompt**: shows the current working directory in color
@@ -75,7 +76,6 @@ Each line goes through three stages:
 
 ## Limitations
 
-- Heredoc (`<<`) is tokenized but not implemented yet; using it prints an error.
 - No environment variable expansion (`$VAR`), globbing (`*.c`), or `~` expansion in arguments.
 - No `;`, `&&`, `||`, background jobs (`&`), or subshells.
 - `cd .` goes to the previous directory, unlike bash, where `cd -` does that and `.` means the current directory.
