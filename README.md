@@ -27,16 +27,17 @@ A small Unix shell written in C. It reads a line, tokenizes it, parses it into a
 You need `clang` and `make`.
 
 ```sh
-make        # builds ./shell
-make clean  # removes the binary
+make clam     # build ./clam with debug symbols and AddressSanitizer
+make install  # builds clam available for the whole computer
+make clean    # removes the binary
 ```
 
-The default build uses debug symbols and AddressSanitizer (`-g -fsanitize=address`) to catch memory errors while you develop. For a plain build, remove those flags from `CFLAGS` and `LDFLAGS` in the `Makefile`.
+The default build uses debug symbols and AddressSanitizer (`-g -fsanitize=address`) to catch memory errors while you develop. For a plain build, remove the `$(SAN)` variable from the compile command in `Makefile`.
 
 ## Usage
 
 ```sh
-./clam
+./clam || clam if you ran make install
 ```
 
 Type commands at the prompt. Exit with `exit` or `Ctrl-D`.

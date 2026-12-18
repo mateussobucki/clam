@@ -1,6 +1,5 @@
 #include "shell.h"
 #include "commands.h"
-#include <stdio.h>
 
 /*
   Commands that are handled internly:
