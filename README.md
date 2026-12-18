@@ -69,7 +69,7 @@ Each line goes through three stages:
 ├── shell.h      # shared includes, color macros, helper prototypes
 ├── shell.c      # REPL, tokenizer, parser, pipeline execution
 ├── commands.h
-├── commands.c   # built-in commands (cd)
+├── commands.c   # built-in commands (cd, history)
 └── utils.c      # small helpers (Getcwd wrapper)
 ```
 

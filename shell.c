@@ -1,6 +1,5 @@
 #include "shell.h"
 #include "commands.h"
-#include "hist.h"
 
 /*
   Commands that are handled internly:
@@ -74,7 +73,7 @@ char *read_line(void){
 
   Getcwd(cwd, sizeof(cwd));
   snprintf(prompt, sizeof(prompt),
-    BLUE "%s" RESET GREEN " > " RESET, cwd);
+           "\001" BLUE "\002%s\001" RESET GREEN "\002 > \001" RESET "\002", cwd);
 
   return readline(prompt);
 }
