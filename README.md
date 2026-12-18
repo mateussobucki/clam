@@ -35,7 +35,7 @@ The default build uses debug symbols and AddressSanitizer (`-g -fsanitize=addres
 ## Usage
 
 ```sh
-./shell
+./clam
 ```
 
 Type commands at the prompt. Exit with `exit` or `Ctrl-D`.
