@@ -78,5 +78,4 @@ Each line goes through three stages:
 - Heredoc (`<<`) is tokenized but not implemented yet; using it prints an error.
 - No environment variable expansion (`$VAR`), globbing (`*.c`), or `~` expansion in arguments.
 - No `;`, `&&`, `||`, background jobs (`&`), or subshells.
-- A failing `cd` (for example, a directory that doesn't exist) exits the whole shell.
 - `cd .` goes to the previous directory, unlike bash, where `cd -` does that and `.` means the current directory.

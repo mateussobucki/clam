@@ -96,7 +96,7 @@ void shell_cd(char **args){
   }
 
   if(chdir(target_dir) != 0){
-    fprintf(stderr, "No such file or directory");
+    fprintf(stderr, "cd: no such file or directory: %s\n", target_dir);
   }
 
   if(getcwd(curr_dir, sizeof(curr_dir)) != NULL){
