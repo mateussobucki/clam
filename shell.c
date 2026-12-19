@@ -355,6 +355,12 @@ void execute_pipeline(Command *cmd){
       if(apply_redirs(cmd->redirs) < 0) _exit(1);
       if(cmd->argc == 0) _exit(0);
 
+      //builtin runs in child process
+      if(strcmp(cmd->argv[0], "history") == 0){
+        hist_print();
+        _exit(0);
+      }
+
       execvp(cmd->argv[0], cmd->argv);
       perror(RED "clam" RESET);
       _exit(127);
